@@ -18,6 +18,8 @@ public final class FanChatContext {
     public final Skill skill;
     public final int level, gainedXp;
     public final boolean lowHealth, gearChanged;
+    public final String place, examined;
+    public final int idleTicks;
 
     public FanChatContext(
             String player,
@@ -29,6 +31,15 @@ public final class FanChatContext {
             int gainedXp,
             boolean lowHealth,
             boolean gearChanged) {
+        this(player, gear, target, activity, skill, level, gainedXp, lowHealth, gearChanged, "", "", 0);
+    }
+
+    public FanChatContext(String player, String gear, String target, Activity activity, Skill skill,
+            int level, int gainedXp, boolean lowHealth, boolean gearChanged,
+            String place, String examined, int idleTicks) {
+        this.place = clean(place);
+        this.examined = clean(examined);
+        this.idleTicks = idleTicks;
         this.player = clean(player);
         this.gear = clean(gear);
         this.target = clean(target);

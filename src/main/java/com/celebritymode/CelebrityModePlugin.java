@@ -157,7 +157,7 @@ public class CelebrityModePlugin extends Plugin {
     @Subscribe
     public void onMenuOptionClicked(MenuOptionClicked event) {
         if (enabled && client.getGameState() == GameState.LOGGED_IN)
-            fanManager.onMenuOption(event.getMenuOption());
+            fanManager.onMenuOption(event.getMenuOption(), event.getMenuTarget());
     }
 
     @Subscribe

@@ -10,6 +10,38 @@ import java.util.*;
 
 public class FanDialogueGeneratorTest {
     @Test
+    public void newObservationsUseAuthoredLinesAndStayOutOfCombat() {
+        Random random = new Random(140);
+        Set<String> structures = new HashSet<>();
+        FanChatContext context = new FanChatContext("Hero", "", "", FanChatContext.Activity.IDLE,
+                null, 0, 0, false, false, "Lumbridge", "Oak", 120);
+        for (int i = 0; i < 2000; i++) {
+            com.celebritymode.generation.FanUtterance line = FanDialogueGenerator.generateUtterance(
+                    random, FanPersonality.QUIET, context, 0, false);
+            assertFalse(line.text, line.text.contains("{") || line.text.contains("}"));
+            assertTrue(line.text.length() <= 100);
+            if (line.structure.startsWith("examine:")) assertTrue(line.text.contains("Oak"));
+            structures.add(line.structure.split(":")[0]);
+        }
+        assertTrue(structures.contains("examine"));
+        FanChatContext place = new FanChatContext("Hero", "", "", FanChatContext.Activity.IDLE,
+                null, 0, 0, false, false, "Lumbridge", "", 120);
+        for (int i = 0; i < 1000; i++) {
+            String structure = FanDialogueGenerator.generateUtterance(random, FanPersonality.QUIET,
+                    place, 0, false).structure;
+            structures.add(structure.split(":")[0]);
+        }
+        assertTrue("Place-specific corpus actually drives output", structures.contains("place_Lumbridge"));
+        assertTrue("Long-idle lines actually drive output", structures.contains("observation"));
+        FanChatContext combat = new FanChatContext("Hero", "", "Goblin", FanChatContext.Activity.COMBAT,
+                null, 0, 0, false, false, "Lumbridge", "Oak", 120);
+        for (int i = 0; i < 500; i++) {
+            String text = FanDialogueGenerator.generate(random, FanPersonality.QUIET, combat);
+            assertFalse(text, text.contains("Lumbridge") || text.contains("Oak"));
+        }
+    }
+
+    @Test
     public void establishedFansDoNotRediscoverThePlayerInAnyLengthOrPersonality() {
         Random random = new Random(870);
         Set<String> variety = new HashSet<>();

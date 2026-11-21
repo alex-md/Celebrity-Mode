@@ -489,7 +489,11 @@ public final class FanManager {
     }
 
     public void onMenuOption(String option) {
-        activity.menu(option, tick);
+        onMenuOption(option, "");
+    }
+
+    public void onMenuOption(String option, String target) {
+        activity.menu(option, target, tick);
     }
 
     public void reactLevel(Skill skill, int level) {
@@ -544,6 +548,7 @@ public final class FanManager {
     public void resetScene() {
         for (FanEntity fan : fans) {
             fan.deactivate();
+            fan.memories.clear();
             fan.arrived = false;
             fan.departing = false;
             fan.departureTarget = null;

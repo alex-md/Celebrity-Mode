@@ -4,6 +4,7 @@ import static org.junit.Assert.*;
 import com.celebritymode.CelebrityModeConfig;
 import com.celebritymode.TestScene;
 import net.runelite.api.*;
+import net.runelite.api.gameval.SoundEffectID;
 import net.runelite.client.chat.QueuedMessage;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -45,7 +46,7 @@ public class FanPmEngineTest {
         engine.onClientTick();
         assertEquals(1, delivered.size());
         assertTrue("No PMs linger in the shared queue", queued.isEmpty());
-        assertEquals(Collections.singletonList(SoundEffectID.UI_BOOP), sounds);
+        assertEquals(Collections.singletonList(SoundEffectID.INTERFACE_SELECT1), sounds);
         for (int i = 0; i < 4; i++) timer.runNext();
         engine.onClientTick();
         assertEquals(1, sounds.size());

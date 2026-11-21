@@ -145,3 +145,12 @@ social|dynamic-long-drink|need more {drink}~{drink} supply low|how many cups tod
 social|dynamic-long-boss|{boss} tips anyone?~how do you learn {boss}?|start with a guide~take it slow|okay, after this~sounds manageable|bring supplies too~practice helps|good shout~i'll give it a go
 social|dynamic-long-chores|i should do {chore}~{chore} is calling|five more minutes~we'll still be here|that's what i said earlier~tempting offer|go on, get it done~small chore break|brb then~back after that
 social|dynamic-long-pet|my {pet} is watching~{pet} wants to join|can they tank?~what's their role?|morale support~snack inspection|highly qualified~perfect fit|welcome to the group~you're hired
+# Follower Buddy inspired small moments, written for a crowd rather than a single scribe.
+idle|fan-club-minutes|who's taking minutes?~is this an official fan meeting?|i wrote down that we stood here~nothing to report|motion to keep standing~unanimous decision
+idle|tile-name|we should name this tile~this is a good tile|gerald~you name all of them gerald|saves time~he's a dependable tile
+walking|parade-route|who planned this parade?~do we have a route?|i just followed the person ahead~thought you knew|excellent leadership~nobody tell the back row
+running|cardio-club|i joined for autographs~why are we running?|small print said cardio~fan club fitness test|i didn't read the small print~i'm cancelling my gym membership
+banking|bank-archive|your bank is a museum~how old is that junk tab?|historical collection~those are important artefacts|the burnt fish has provenance~admission is one lobster
+skilling|apprentices|anyone learning anything?~we could train {skill} too|i'm learning to watch~i forgot every supply|excellent apprenticeship~we're the theory group
+combat|audience-seats|can the back row see?~everyone got a good view?|i can see a cape~mostly the person in front|premium seating~we should've brought stools
+quiet|comfortable-silence|nice not having to rush~we can just hang out|yeah, i'm good here~same here|good company~nothing wrong with a quiet trip

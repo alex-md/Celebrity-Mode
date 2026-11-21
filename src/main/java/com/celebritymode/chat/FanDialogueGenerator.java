@@ -111,6 +111,19 @@ public final class FanDialogueGenerator {
 
     static FanUtterance generateUtterance(Random random, FanPersonality personality,
             FanChatContext context, int lengthRoll, boolean newcomer) {
+        return generateUtterance(random, personality, context, lengthRoll, newcomer, true);
+    }
+
+    static FanUtterance generateUtterance(Random random, FanPersonality personality,
+            FanChatContext context, int lengthRoll, boolean newcomer, boolean notices) {
+        String observation = null;
+        if (notices && context.activity != FanChatContext.Activity.COMBAT) {
+            int notice = random.nextInt(100);
+            if (!context.examined.isEmpty() && notice < 35) observation = "examine";
+            else if (!context.place.isEmpty() && notice < 15) observation = "place";
+            else if (context.idleTicks >= 100 && notice < 25) observation = "long_idle";
+        }
+        if (observation != null) return observation(observation, context, random);
         FanUtterance keyboard = ChatTypingStyle.keyboard(random, personality);
         if (keyboard != null) return keyboard;
         String category;
@@ -141,6 +154,13 @@ public final class FanDialogueGenerator {
                 lengthRoll < 80, newcomer);
         return ChatTypingStyle.apply(line, random, personality, context.player, context.target, context.gear,
                 context.skill == null ? "" : context.skill.getName());
+    }
+
+    static FanUtterance observation(String category, FanChatContext context, Random random) {
+        String specific = category + "_" + context.place;
+        if (category.equals("place") && PATTERNS.containsKey(specific)) category = specific;
+        FanUtterance line = lineUtterance(category, context, random, false, false);
+        return new FanUtterance(line.text, (category.equals("long_idle") ? "observation:" : "") + category + ":" + line.structure);
     }
 
     public static String level(FanChatContext context, Random random) {
@@ -197,6 +217,8 @@ public final class FanDialogueGenerator {
                                 context.gear.isEmpty()
                                         ? "fit"
                                         : context.gear.toLowerCase(Locale.ENGLISH))
+                        .replace("{place}", context.place)
+                        .replace("{examined}", context.examined)
                         .replace("{target}", context.target)
                         .replace(
                                 "{skill}",

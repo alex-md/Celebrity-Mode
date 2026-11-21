@@ -77,6 +77,32 @@ public class FanActivityTrackerTest {
         assertEquals("", observe(tracker, scene, 3).target);
     }
 
+    @Test
+    public void placesExamineAndIdleComeFromTheCurrentSceneAndExpire() {
+        TestScene scene = new TestScene();
+        FanActivityTracker tracker = new FanActivityTracker();
+        scene.playerPosition = new net.runelite.api.coords.WorldPoint(3222, 3218, 0);
+        assertEquals("Lumbridge", observe(tracker, scene, 1).place);
+        tracker.menu("Examine", "<col=ffff00>Oak</col>", 2);
+        assertEquals("Oak", observe(tracker, scene, 2).examined);
+        assertEquals("Oak", observe(tracker, scene, 10).examined);
+        assertEquals("", observe(tracker, scene, 11).examined);
+        for (int tick = 12; tick < 115; tick++) observe(tracker, scene, tick);
+        assertTrue(observe(tracker, scene, 115).idleTicks >= 100);
+        assertEquals(0, tracker.observe(scene.client, scene.player, "", true, false, 116).idleTicks);
+        scene.instance = true;
+        assertEquals("", observe(tracker, scene, 117).place);
+        scene.instance = false;
+        scene.plane = 1;
+        scene.playerPosition = new net.runelite.api.coords.WorldPoint(3222, 3218, 1);
+        assertEquals("", observe(tracker, scene, 118).place);
+        tracker.clear();
+        FanChatContext reset = observe(tracker, scene, 119);
+        assertEquals("", reset.examined);
+        assertEquals(1, reset.idleTicks);
+        assertEquals("", FanPlaces.at(new net.runelite.api.coords.WorldPoint(1000, 1000, 0)));
+    }
+
     private static FanChatContext observe(FanActivityTracker tracker, TestScene scene, int tick) {
         return tracker.observe(scene.client, scene.player, "", false, false, tick);
     }

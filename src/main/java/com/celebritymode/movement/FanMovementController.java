@@ -92,7 +92,19 @@ public final class FanMovementController {
             }
         }
         List<WorldPoint> route = stoppedCrowd ? null : breadcrumbSteps(fan.position, target, trail);
-        if (route == null) route = route(fan.position, waypoint);
+        if (route == null) {
+            if (!waypoint.equals(fan.routeGoal) || fan.routeSteps.isEmpty()
+                    || !collision.canStep(fan.position, fan.routeSteps.get(0))
+                    || (fan.routeSteps.size() > 1
+                        && !collision.canStep(fan.routeSteps.get(0), fan.routeSteps.get(1)))) {
+                fan.routeGoal = waypoint;
+                fan.routeSteps = route(fan.position, waypoint);
+            }
+            route = fan.routeSteps;
+        } else {
+            fan.routeGoal = null;
+            fan.routeSteps = Collections.emptyList();
+        }
         if (route.isEmpty()) {
             fan.stalledTicks++;
             fan.movementPath = null;
@@ -130,6 +142,7 @@ public final class FanMovementController {
                         route.get(0).getX() - fan.position.getX(),
                         route.get(0).getY() - fan.position.getY());
         fan.position = end;
+        if (route == fan.routeSteps) fan.routeSteps = new ArrayList<>(route.subList(steps, route.size()));
         animations.setState(fan, run && steps > 1 ? FanState.RUNNING : FanState.WALKING);
     }
 
@@ -155,11 +168,12 @@ public final class FanMovementController {
     }
 
     /**
-     * Greedy straight segment first; detours explore at most 96 nearby tiles, never the whole
-     * scene.
+     * Straight segments first; bounded A* detours retain at most 96 nearby tiles.
+     * Callers consume the resulting route before reconsidering the same goal.
      */
     public List<WorldPoint> route(WorldPoint start, WorldPoint goal) {
-        if (start.equals(goal)) return Collections.emptyList();
+        if (start == null || goal == null || start.getPlane() != goal.getPlane()
+                || start.equals(goal)) return Collections.emptyList();
         List<WorldPoint> direct = new ArrayList<>(2);
         WorldPoint cursor = start;
         for (int i = 0; i < 2 && !cursor.equals(goal); i++) {
@@ -172,15 +186,21 @@ public final class FanMovementController {
             direct.add(next);
             cursor = next;
         }
-        if (!direct.isEmpty()) return direct;
-        java.util.Deque<WorldPoint> queue = new ArrayDeque<>();
+        if (cursor.equals(goal) || direct.size() == 2) return direct;
+        PriorityQueue<RouteNode> queue = new PriorityQueue<>(Comparator
+                .comparingInt((RouteNode node) -> node.cost + node.point.distanceTo(goal))
+                .thenComparingInt(node -> node.point.distanceTo(goal)));
         Map<WorldPoint, WorldPoint> parent = new HashMap<>();
-        queue.add(start);
+        Map<WorldPoint, Integer> costs = new HashMap<>();
+        queue.add(new RouteNode(start, 0));
         parent.put(start, null);
+        costs.put(start, 0);
         WorldPoint best = start;
         int explored = 0;
         while (!queue.isEmpty() && explored++ < 96) {
-            WorldPoint p = queue.removeFirst();
+            RouteNode node = queue.remove();
+            WorldPoint p = node.point;
+            if (node.cost != costs.get(p)) continue;
             if (p.distanceTo(goal) < best.distanceTo(goal)) best = p;
             if (p.equals(goal)) {
                 best = p;
@@ -191,11 +211,12 @@ public final class FanMovementController {
                     if (dx == 0 && dy == 0) continue;
                     WorldPoint next = FormationPlanner.offset(p, dx, dy);
                     if (next.distanceTo(start) > 6
-                            || parent.containsKey(next)
-                            || parent.size() >= 96
+                            || costs.getOrDefault(next, Integer.MAX_VALUE) <= node.cost + 1
+                            || (!parent.containsKey(next) && parent.size() >= 96)
                             || !collision.canStep(p, next)) continue;
                     parent.put(next, p);
-                    queue.addLast(next);
+                    costs.put(next, node.cost + 1);
+                    queue.add(new RouteNode(next, node.cost + 1));
                 }
         }
         if (best.equals(start)) return Collections.emptyList();
@@ -203,6 +224,12 @@ public final class FanMovementController {
         for (WorldPoint p = best; !p.equals(start); p = parent.get(p)) result.add(p);
         Collections.reverse(result);
         return result;
+    }
+
+    private static final class RouteNode {
+        final WorldPoint point;
+        final int cost;
+        RouteNode(WorldPoint point, int cost) { this.point = point; this.cost = cost; }
     }
 
     /** Continue this person's click on client cycles, even between server updates. */

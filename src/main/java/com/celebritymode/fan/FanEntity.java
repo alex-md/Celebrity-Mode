@@ -1,6 +1,9 @@
 package com.celebritymode.fan;
 
 import com.celebritymode.appearance.FanAppearance;
+import com.celebritymode.chat.FanVisitMemory;
+import java.util.Collections;
+import java.util.List;
 
 import net.runelite.api.*;
 import net.runelite.api.coords.*;
@@ -31,6 +34,9 @@ public final class FanEntity {
     public LocalPoint renderLocation;
     public LocalPoint[] movementPath;
     public String overheadText;
+    public final FanVisitMemory memories = new FanVisitMemory();
+    public WorldPoint routeGoal;
+    public List<WorldPoint> routeSteps = Collections.emptyList();
 
     public FanEntity(int id, FanPersonality personality, String name, int delay, int bias) {
         this.id = id;
@@ -51,6 +57,8 @@ public final class FanEntity {
         lastRenderCycle = -1;
         renderLocation = null;
         movementPath = null;
+        routeGoal = null;
+        routeSteps = Collections.emptyList();
         position = null;
         target = null;
         state = FanState.DESPAWNED;

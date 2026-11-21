@@ -34,6 +34,48 @@ public class FanMovementControllerTest {
     }
 
     @Test
+    public void obstacleDetoursAreKeptAcrossStepsInsteadOfTurningBackIntoTheWall() {
+        TestScene scene = scene();
+        FanEntity fan = fan(scene, 1536);
+        WorldPoint start = fan.position, goal = FormationPlanner.offset(start, 4, 0);
+        LocalPoint local = LocalPoint.fromWorld(scene.view, start);
+        for (int y = -2; y <= 2; y++)
+            scene.flags[local.getSceneX() + 2][local.getSceneY() + y] = CollisionDataFlag.BLOCK_MOVEMENT_FULL;
+        Set<WorldPoint> visited = new HashSet<>();
+        visited.add(start);
+        MovementTrail trail = new MovementTrail();
+        for (int step = 0; step < 15 && !fan.position.equals(goal); step++) {
+            WorldPoint before = fan.position;
+            scene.movement.plan(fan, goal, trail, false, scene.view, scene.cycle + step * 30, true);
+            assertTrue("Every detour step respects collision", scene.collision.canStep(before, fan.position));
+            assertTrue("A committed detour never oscillates", visited.add(fan.position));
+        }
+        assertEquals("Walks around the entire obstruction", goal, fan.position);
+        assertTrue(visited.size() > 5);
+        scene.manager.cleanup();
+    }
+
+    @Test
+    public void cachedRoutesRespectNewObstaclesAndDifferentPlanes() {
+        TestScene scene = scene();
+        FanEntity fan = fan(scene, 1536);
+        WorldPoint start = fan.position, goal = FormationPlanner.offset(start, 5, 0);
+        scene.movement.plan(fan, goal, new MovementTrail(), false, scene.view, scene.cycle, true);
+        WorldPoint blocked = fan.routeSteps.get(0);
+        LocalPoint local = LocalPoint.fromWorld(scene.view, blocked);
+        scene.flags[local.getSceneX()][local.getSceneY()] = CollisionDataFlag.BLOCK_MOVEMENT_FULL;
+        WorldPoint before = fan.position;
+        scene.movement.plan(fan, goal, new MovementTrail(), false, scene.view, scene.cycle + 30, true);
+        assertNotEquals(blocked, fan.position);
+        assertTrue(scene.collision.canStep(before, fan.position));
+        assertTrue(scene.movement.route(start, new WorldPoint(start.getX(), start.getY(), 1)).isEmpty());
+        fan.deactivate();
+        assertTrue(fan.routeSteps.isEmpty());
+        assertNull(fan.routeGoal);
+        scene.manager.cleanup();
+    }
+
+    @Test
     public void leftAndRightTurningGaitsMatchJagexAngleDirections() {
         TestScene scene = scene();
         FanEntity fan = fan(scene, 0);

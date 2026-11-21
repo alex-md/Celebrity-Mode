@@ -70,6 +70,8 @@ public final class FanChatManager {
 
     public void tick(List<FanEntity> fans, int tick) {
         currentTick = tick;
+        for (FanEntity fan : fans)
+            if (fan.isVisible() && !fan.departing) fan.memories.observe(context, tick);
         recentFans.keySet().retainAll(fans);
         fanStructures.keySet().retainAll(fans);
         visibleStructures.keySet().retainAll(fans);
@@ -196,6 +198,7 @@ public final class FanChatManager {
                 || !context.player.equals(conversationContext.player)
                 || context.skill != conversationContext.skill
                 || !context.target.equals(conversationContext.target)
+                || !context.place.equals(conversationContext.place)
                 || tick > replyDeadline) {
             cancelConversation();
             return;
@@ -235,7 +238,8 @@ public final class FanChatManager {
 
     public void setContext(FanChatContext context) {
         if (this.context.activity != context.activity || !this.context.player.equals(context.player)
-                || this.context.skill != context.skill || !this.context.target.equals(context.target)) {
+                || this.context.skill != context.skill || !this.context.target.equals(context.target)
+                || !this.context.place.equals(context.place)) {
             cancelConversation();
             conversationPartners.clear();
         }
@@ -295,8 +299,11 @@ public final class FanChatManager {
         int lengthRoll = random.nextInt(100);
         // Evaluate a bounded set of candidates, preferring new wording AND new structure.
         for (int attempt = 0; attempt < 48; attempt++) {
-            FanUtterance candidate = FanDialogueGenerator.generateUtterance(random, fan.personality, context, lengthRoll,
-                    !fan.recognized && (fan.joinedTick < 0 || currentTick - fan.joinedTick <= 30));
+            FanUtterance candidate = random.nextInt(100) < 12
+                    ? fan.memories.recall(context, currentTick, random) : null;
+            if (candidate == null) candidate = FanDialogueGenerator.generateUtterance(random, fan.personality, context, lengthRoll,
+                    !fan.recognized && (fan.joinedTick < 0 || currentTick - fan.joinedTick <= 30),
+                    fan.memories.canNotice(currentTick));
             String key = signature(candidate.text);
             int penalty = recentCrowd.contains(key) ? 8 : 0;
             if (recentFans.get(fan) != null && recentFans.get(fan).contains(key)) penalty += 12;
@@ -369,6 +376,11 @@ public final class FanChatManager {
     private void say(FanEntity fan, FanUtterance utterance, int tick) {
         conversationPartners.remove(fan);
         String quote = utterance.text;
+        if (quote != null && utterance.structure != null && utterance.structure.startsWith("recall_"))
+            fan.memories.spoke(tick);
+        if (quote != null && utterance.structure != null
+                && (utterance.structure.contains("{place}") || utterance.structure.contains("{examined}")
+                    || utterance.structure.startsWith("observation:"))) fan.memories.noticed(tick);
         if (utterance.structure != null && quote != null) {
             remember(recentStructures, utterance.structure, 16);
             remember(fanStructures.computeIfAbsent(fan, ignored -> new ArrayDeque<>()), utterance.structure, 6);

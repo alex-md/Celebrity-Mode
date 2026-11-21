@@ -385,3 +385,93 @@ death|F for {player}
 achievement|gz {player}
 achievement|huge {player}
 achievement|{player} lets go
+# Observational fan chatter, inspired by Follower Buddy's place/examine/idle rules.
+# Fresh fan-club wording; callbacks describe witnessed activity, never an assumed kill or loot.
+place|{place} has a fan club now
+place|group photo in {place}?
+place|{place}. good spot for a breather
+place|anyone else get lost around {place}?
+place|we've brought the whole parade to {place}
+place|{place} wasn't expecting this many of us
+place|{place} tour, anyone?
+place|i was supposed to pass through {place}, not move in
+examine|{examined} getting the full inspection
+examine|is {examined} joining the fan club?
+examine|{examined}. worth a closer look
+examine|what did {examined} do to deserve this attention
+examine|we stopping for {examined} now?
+examine|i respect the commitment to examining {examined}
+examine|{examined} has made the itinerary
+examine|everyone be cool about {examined}
+examine|a brief {examined} appreciation break
+examine|{examined} is getting more attention than us
+examine|should we get {examined} an autograph too
+examine|{examined}. i'll pretend i knew that already
+long_idle|i've become part of the scenery
+long_idle|nobody move. we've nearly grown roots
+long_idle|this tile's starting to feel like home
+long_idle|i'll hold our place in the nothing
+long_idle|we could name this tile after ourselves
+long_idle|the fan club has entered low power mode
+long_idle|no rush. i've already missed my farm run
+long_idle|anyone else forgotten what we were doing?
+long_idle|quiet little fan meeting
+long_idle|we're getting very good at standing here
+long_idle|if anyone asks, this is a meeting
+long_idle|snack break has become the main event
+recall_combat|still thinking about {target}
+recall_combat|i was on moral support when you fought {target}
+recall_combat|{target} wasn't expecting an audience
+recall_combat|that {target} fight gave us something to talk about
+recall_combat|i had a terrible view of {target} from the back
+recall_combat|can we put watching {target} on the clan calendar?
+recall_combat|i tagged along for {target}. stayed for the company
+recall_combat|next time we see {target}, i'm standing further back
+recall_skill|that {skill} session was pretty chill
+recall_skill|i was cheering for the {skill} xp earlier
+recall_skill|watching {skill} counts as research, right?
+recall_skill|should've brought my own supplies for {skill}
+recall_skill|we make a decent {skill} support group
+recall_skill|i came for the fame and watched some {skill}
+recall_skill|anyone else tempted to train {skill} now?
+recall_skill|all that {skill} and i'm still on cheering duty
+place_Lumbridge|{place}. i'm here by choice this time
+place_Lumbridge|{place} castle makes a decent photo backdrop
+place_Lumbridge|fan meetup in {place}, bring your own goblin opinions
+place_Lumbridge|{place}. where half our bad decisions started
+place_the Grand Exchange|{place}. my gp's nervous already
+place_the Grand Exchange|{place} has buy offers. we have autograph requests
+place_the Grand Exchange|{place}. don't let me impulse buy another cape
+place_the Grand Exchange|all of us at {place} and nobody's checked their offers
+place_Varrock|{place} guards must love seeing this crowd arrive
+place_Varrock|{place}. same streets, still lost
+place_Varrock|a {place} parade with no permit
+place_Varrock|{place}. wave if you see the rest of the clan
+place_Falador|{place}. the knights dress better than most of us
+place_Falador|{place} needs a bigger party room for this lot
+place_Falador|{place}. everyone act like we belong here
+place_Falador|group photo in {place}, try not to block a knight
+place_Edgeville|{place}. who's got a completely innocent shovel?
+place_Edgeville|{place}. i'm staying on the comfortable side of north
+place_Edgeville|{place} is where my confidence usually stops
+place_Edgeville|anyone banking in {place} before we go anywhere?
+place_Draynor|{place}. the bank has seen enough excitement already
+place_Draynor|{place}. even the trees look like they have opinions
+place_Draynor|{place} fan meetup, keep an eye on your pockets
+place_Draynor|{place}. i could stay for a bit
+place_Catherby|{place}. should've brought a fishing rod
+place_Catherby|{place} beach episode for the fan club
+place_Catherby|{place}. this is a better plan than bankstanding
+place_Catherby|anyone else want to retire to {place}?
+place_Seers' Village|{place}. wonder if they predicted the fan club
+place_Seers' Village|{place}. i predict someone asks for gp
+place_Seers' Village|{place}. even the locals knew we'd get distracted
+place_Seers' Village|{place}. anyone brought a bowstring?
+place_East Ardougne|{place}. please don't steal the photo backdrop
+place_East Ardougne|{place}. somehow the whole crowd looks suspicious
+place_East Ardougne|{place} market trip, keep your hands to yourselves
+place_East Ardougne|{place}. i can't spell it either
+place_West Ardougne|{place}. bit quieter over here
+place_West Ardougne|{place}. we can keep the shouting down
+place_West Ardougne|{place}. sticking together sounds good
+place_West Ardougne|{place}. no rush to move on

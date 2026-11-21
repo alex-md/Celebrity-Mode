@@ -2,6 +2,7 @@ package com.celebritymode.pm;
 
 import com.celebritymode.CelebrityModeConfig;
 import net.runelite.api.*;
+import net.runelite.api.gameval.SoundEffectID;
 import net.runelite.client.chat.ChatMessageManager;
 import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.util.Text;
@@ -63,7 +64,7 @@ public final class FanPmEngine {
         long now = clock.getAsLong();
         if (config.pmNotificationSound() && (!sounded || now - lastSound >= SOUND_INTERVAL)) {
             // Uses native sound-effect volume and mute settings, rather than a separate audio player.
-            playSound.accept(SoundEffectID.UI_BOOP);
+            playSound.accept(SoundEffectID.INTERFACE_SELECT1);
             lastSound = now;
             sounded = true;
         }
