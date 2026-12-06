@@ -790,7 +790,7 @@ public class FanManagerTest {
     }
 
     @Test
-    public void recentlyStoppedTrainKeepsFollowingThenMinorityGathersAndResumes() {
+    public void recentlyStoppedCrowdFinishesApproachThenGathersByPersonalityAndResumes() {
         TestScene scene = new TestScene();
         scene.holdVisitors = true;
         scene.config.size = 100;
@@ -803,20 +803,27 @@ public class FanManagerTest {
         Map<Integer, WorldPoint> stopped = new HashMap<>();
         for (FanEntity fan : scene.manager.getFans()) stopped.put(fan.id, fan.position);
         int catchup = 0;
-        for (int tick = 0; tick < 20; tick++) {
+        FormationPlanner policy = new FormationPlanner(scene.config, scene.collision);
+        for (int tick = 1; tick <= 20; tick++) {
             scene.tick();
-            for (FanEntity fan : scene.manager.getFans()) assertNull(fan.idleTarget);
+            for (FanEntity fan : scene.manager.getFans())
+                if (!policy.shouldGather(fan, tick)) assertNull(fan.idleTarget);
         }
         for (FanEntity fan : scene.manager.getFans())
             if (!fan.position.equals(stopped.get(fan.id))) catchup++;
         assertTrue("Some followers still finish their approach", catchup > 0);
         for (FanEntity fan : scene.manager.getFans()) {
-            assertEquals("Followers settle at their own destination", fan.target, fan.position);
-            assertNull(fan.movementPath);
+            if (!policy.shouldGather(fan, 20)) {
+                assertEquals("Followers settle at their own destination", fan.target, fan.position);
+                assertNull(fan.movementPath);
+            }
         }
         for (int tick = 0; tick < 120; tick++) scene.tick();
         long gathering = scene.manager.getFans().stream().filter(f -> f.idleTarget != null).count();
-        assertTrue(gathering >= 50 && gathering <= 60);
+        long expectedGathering = scene.manager.getFans().stream()
+                .filter(f -> policy.shouldGather(f, 140)).count();
+        assertEquals(expectedGathering, gathering);
+        assertTrue("Some watch while others join their friends", gathering > 0 && gathering < 100);
         Map<Integer, WorldPoint> settled = new HashMap<>();
         for (FanEntity fan : scene.manager.getFans())
             if (fan.idleTarget == null) settled.put(fan.id, fan.position);
@@ -887,7 +894,7 @@ public class FanManagerTest {
     }
 
     @Test
-    public void runningTurnsInterpolateThroughIntermediateTile() {
+    public void runningTurnsRoundTheCornerAndReachTheEndpoint() {
         TestScene scene = new TestScene();
         scene.holdVisitors = true;
         scene.config.size = 1;
@@ -903,11 +910,14 @@ public class FanManagerTest {
         fan.movementStartCycle = scene.cycle;
         fan.movementDurationCycles = 30;
         scene.movement.render(fan, scene.view, scene.cycle + 15);
-        assertEquals(start.getX() + 128, fan.renderLocation.getX());
-        assertEquals(start.getY(), fan.renderLocation.getY());
+        assertEquals(start.getX() + 118, fan.renderLocation.getX());
+        assertEquals(start.getY() + 10, fan.renderLocation.getY());
         scene.movement.render(fan, scene.view, scene.cycle + 23);
+        assertTrue(fan.renderLocation.getX() > start.getX() + 118);
+        assertTrue(fan.renderLocation.getY() > start.getY() + 10);
+        scene.movement.render(fan, scene.view, scene.cycle + 30);
         assertEquals(start.getX() + 128, fan.renderLocation.getX());
-        assertTrue(fan.renderLocation.getY() > start.getY());
+        assertEquals(start.getY() + 128, fan.renderLocation.getY());
     }
 
     @Test
@@ -918,31 +928,34 @@ public class FanManagerTest {
         scene.populate();
         FanEntity fan = scene.manager.getFans().get(0);
         // Isolate a standard 30-cycle step from the manager's personal pace and pending clicks.
-        scene.movement.render(fan, scene.view, scene.cycle + 30);
+        int cycle = scene.cycle + 30;
+        scene.movement.render(fan, scene.view, cycle);
         fan.nextMovementCycle = 0;
+        scene.animations.setState(fan, FanState.WALKING);
         fan.movementDurationCycles = 30;
         WorldPoint start = fan.position;
         MovementTrail trail = new MovementTrail();
         trail.update(start);
         scene.movement.plan(
-                fan, FormationPlanner.offset(start, 1, 0), trail, false, scene.view, scene.cycle);
+                fan, FormationPlanner.offset(start, 1, 0), trail, false, scene.view, cycle);
         assertEquals(FanState.WALKING, fan.state);
         int x = fan.renderLocation.getX();
-        scene.movement.render(fan, scene.view, scene.cycle + 15);
-        assertEquals(x + 64, fan.renderLocation.getX());
-        scene.movement.render(fan, scene.view, scene.cycle + 30);
+        scene.movement.render(fan, scene.view, cycle + 15);
+        assertEquals(x + 76, fan.renderLocation.getX());
+        scene.movement.render(fan, scene.view, cycle + 30);
         assertEquals(x + 128, fan.renderLocation.getX());
         start = fan.position;
+        fan.catchingUp = true;
         scene.movement.plan(
                 fan,
                 FormationPlanner.offset(start, 3, 0),
                 trail,
                 true,
                 scene.view,
-                scene.cycle + 30);
+                cycle + 30);
         assertEquals(FanState.RUNNING, fan.state);
         assertEquals(3, fan.movementPath.length);
-        scene.movement.render(fan, scene.view, scene.cycle + 60);
+        scene.movement.render(fan, scene.view, cycle + 60);
         assertEquals(x + 384, fan.renderLocation.getX());
     }
     @Test

@@ -163,14 +163,16 @@ public class FanDialogueGeneratorTest {
                         false);
         Random random = new Random(4);
         Set<String> lines = new HashSet<>();
+        int addressed = 0;
         for (int i = 0; i < 100; i++) {
             String quote = FanDialogueGenerator.level(context, random);
-            assertTrue(quote.contains("LocalHero"));
+            if (quote.contains("LocalHero")) addressed++;
             assertTrue(quote.contains("mining") || quote.contains("82"));
             assertFalse(quote.contains("{"));
             lines.add(quote);
         }
         assertTrue(lines.size() >= 8);
+        assertTrue("Names are used naturally rather than in every reaction", addressed > 0 && addressed < 100);
     }
 
     @Test

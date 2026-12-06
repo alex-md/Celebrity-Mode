@@ -90,13 +90,15 @@ public final class FanMovementController {
                 if (delay > 0) {
                     motion.reactionArmed = true;
                     motion.reactionHoldUntilCycle = cycle + delay;
+                    fan.nextMovementCycle = motion.reactionHoldUntilCycle;
                     return;
                 }
             } else if (cycle < motion.reactionHoldUntilCycle) {
                 return;
             }
         }
-        motion.resetReaction();
+        // Keep an acknowledged reaction while retrying a blocked route.
+        // Otherwise every GameTick re-arms the delay and the fan never retries.
 
         WorldPoint waypoint = selectWaypoint(fan, target, trail, playerRunning, stoppedCrowd, distanceToTarget);
 
@@ -137,6 +139,7 @@ public final class FanMovementController {
         }
 
         fan.stalledTicks = 0;
+        motion.resetReaction();
 
         boolean run = decideGait(fan, motion, target, trail, playerRunning, stoppedCrowd, distanceToTarget);
         int steps = Math.min(run ? 2 : 1, route.size());

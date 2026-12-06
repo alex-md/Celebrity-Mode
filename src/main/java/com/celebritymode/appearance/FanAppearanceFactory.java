@@ -11,6 +11,7 @@ public final class FanAppearanceFactory {
     private final EquipmentCatalog catalog;
 
     // Authentic OSRS packed HSL palettes: (hue << 10) | (sat << 7) | lum.
+    // Cast unsigned values above 32767 to preserve their packed 16-bit representation.
     private static final short[] CLASSIC_BOB_COLORS = {6798, 8741, 25238, 4626, 4550};
 
     private static final short[] NATURAL_HAIR_COLORS = {
@@ -30,19 +31,20 @@ public final class FanAppearanceFactory {
     private static final short[] DYED_HAIR_COLORS = {
         115,  // pure white
         937,  // crimson red
-        38830,// royal blue
-        33697,// turquoise
-        54193,// purple
+        (short) 38830,// royal blue
+        (short) 33697,// turquoise
+        (short) 54193,// purple
         22433,// emerald green
-        59060 // magenta
+        (short) 59060 // magenta
     };
 
     private static final short[] TORSO_COLORS = {
-        8741, 6798, 16, 107, 96, 4626, 25238, 22433, 937, 2983, 38830, 41890, 33697, 54193, 7744
+        8741, 6798, 16, 107, 96, 4626, 25238, 22433, 937, 2983,
+        (short) 38830, (short) 41890, (short) 33697, (short) 54193, 7744
     };
 
     private static final short[] LEGS_COLORS = {
-        25238, 16, 4626, 6798, 56, 96, 107, 41890, 38830, 8741, 2983, 54193
+        25238, 16, 4626, 6798, 56, 96, 107, (short) 41890, (short) 38830, 8741, 2983, (short) 54193
     };
 
     private static final short[] BOOTS_COLORS = {4626, 16, 6798, 56, 8741, 107};
@@ -63,8 +65,8 @@ public final class FanAppearanceFactory {
         127,  // pure white
         10,   // obsidian black
         22449,// green zombie
-        38830,// blue
-        54185 // purple
+        (short) 38830,// blue
+        (short) 54185 // purple
     };
 
     private static final String[] FASHION_THEMES = {

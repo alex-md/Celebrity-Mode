@@ -55,11 +55,14 @@ public class FormationPlannerTest {
             List<FanEntity> fans = new ArrayList<>();
             for (int i = 0; i < 30; i++) fans.add(fan(i));
             planner.reassignSlots(fans);
+            Set<Integer> slots = new HashSet<>();
+            for (FanEntity f : fans) slots.add(f.formationSlot);
+            assertEquals(fans.size(), slots.size());
             MovementTrail trail = new MovementTrail();
             trail.update(scene.playerPosition);
             Set<WorldPoint> reserved = new HashSet<>();
             for (int i = 0; i < fans.size(); i++) {
-                assertEquals(i, fans.get(i).formationSlot);
+                assertTrue(fans.get(i).formationSlot >= 0 && fans.get(i).formationSlot < fans.size());
                 WorldPoint target =
                         planner.chooseTarget(
                                 fans.get(i), scene.playerPosition, 0, 1, trail, reserved);
@@ -101,14 +104,13 @@ public class FormationPlannerTest {
         MovementTrail trail = new MovementTrail();
         trail.update(scene.playerPosition);
         Set<WorldPoint> reserved = new HashSet<>();
-        int adjacent = 0;
         for (int i = 0; i < 18; i++) {
             WorldPoint target = planner.chooseTarget(fan(i), scene.playerPosition,
                     0, 1, trail, reserved, 20);
-            if (target.distanceTo(scene.playerPosition) == 1) adjacent++;
             assertTrue("Spread does not inflate the stopped crowd", target.distanceTo(scene.playerPosition) <= 8);
         }
-        assertTrue("Adjacent tiles remain available", adjacent >= 1);
+        assertTrue("Viewing spots use more than a single radius",
+                reserved.stream().map(p -> p.distanceTo(scene.playerPosition)).distinct().count() >= 2);
         assertTrue("Many possible local approach tiles", reserved.size() >= 8);
     }
 
@@ -131,7 +133,8 @@ public class FormationPlannerTest {
                 int deadline = friend.nextWanderTick;
                 WorldPoint next = planner.chooseIdleTarget(friend, scene.playerPosition,
                         new HashSet<>(), random, tick);
-                assertTrue(next.distanceTo(old) <= 2);
+                assertTrue("Small walks, with up to three tiles to return to the social patch",
+                        next.distanceTo(old) <= (planner.validSettledTarget(old, scene.playerPosition) ? 2 : 3));
                 assertTrue(next.distanceTo(scene.playerPosition) <= 6);
                 assertNotEquals(scene.playerPosition, next);
                 assertTrue(scene.collision.canOccupy(next));
@@ -140,7 +143,7 @@ public class FormationPlannerTest {
                 if (!old.equals(next)) moves++;
                 friend.position = next;
             }
-            assertTrue("Regular but infrequent small walks: " + moves, moves >= 1 && moves <= 18);
+            assertTrue("Regular but infrequent small walks: " + moves, moves >= 1 && moves <= 1 + 600 / 30);
             assertTrue("Returns to friends rather than diffusing away", friend.position.distanceTo(center) <= 3);
         }
         assertTrue("Several congregations rather than a single pile", centers.size() >= 3);

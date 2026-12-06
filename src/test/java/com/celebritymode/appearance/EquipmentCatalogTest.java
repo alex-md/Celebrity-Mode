@@ -75,16 +75,15 @@ public class EquipmentCatalogTest {
                 if (item.slot == 3) weapon = item;
             }
             assertNotNull(body);
+            Set<Integer> slots = new HashSet<>();
             for (EquipmentCatalog.Item item : items) {
-                if (!item.style.equals("neutral")) assertEquals(body.style, item.style);
-                if (item.slot == 0 || item.slot == 7) assertEquals(body.family, item.family);
-                if (item.slot == 3) assertTrue(Math.abs(item.progression - body.progression) <= 1);
-                if (item.name.equals("Max cape") || item.name.equals("Infernal cape")) {
-                    assertTrue(body.progression >= 4);
-                    assertNotNull(weapon);
-                    assertTrue(weapon.progression >= 4);
-                }
+                assertTrue("One item per equipment slot", slots.add(item.slot));
+                // Fashionscape now coordinates colors and flex items across combat styles.
+                // Keep matched legs when a set exists, while allowing a themed headpiece.
+                if (item.slot == 7 && !body.setKey.isEmpty())
+                    assertEquals(body.setKey, item.setKey);
             }
+            if (weapon != null && weapon.twoHanded) assertFalse(slots.contains(5));
             outfits.add(Arrays.toString(outfit.equipment));
         }
         assertTrue("Combinations rather than a short preset wardrobe: " + outfits.size(), outfits.size() > 80);

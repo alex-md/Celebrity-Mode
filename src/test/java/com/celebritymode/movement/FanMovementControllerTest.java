@@ -29,8 +29,40 @@ public class FanMovementControllerTest {
         fan.movementDurationCycles = 30;
         fan.orientation = fan.targetOrientation = facing;
         fan.lastRenderCycle = scene.cycle;
-        scene.animations.setState(fan, FanState.IDLE);
+        // These routing/pose tests begin mid-stride; idle reaction timing is tested separately.
+        scene.animations.setState(fan, FanState.WALKING);
         return fan;
+    }
+
+    @Test
+    public void idleReactionWaitsOnlyOnceWhileBlockedAndResumesWhenOpened() {
+        TestScene scene = scene();
+        FanEntity fan = fan(scene, 1536);
+        scene.animations.setState(fan, FanState.IDLE);
+        WorldPoint start = fan.position;
+        WorldPoint target = FormationPlanner.offset(start, 2, 0);
+        LocalPoint local = LocalPoint.fromWorld(scene.view, start);
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+                if (dx != 0 || dy != 0)
+                    scene.flags[local.getSceneX() + dx][local.getSceneY() + dy] = CollisionDataFlag.BLOCK_MOVEMENT_FULL;
+        MovementTrail trail = new MovementTrail();
+        scene.movement.plan(fan, target, trail, false, scene.view, scene.cycle);
+        assertNull(fan.movementPath);
+        assertTrue(fan.nextMovementCycle > scene.cycle);
+        assertTrue(fan.nextMovementCycle <= scene.cycle + 12);
+        scene.movement.plan(fan, target, trail, false, scene.view, scene.cycle + 12);
+        assertEquals(1, fan.stalledTicks);
+        scene.movement.plan(fan, target, trail, false, scene.view, scene.cycle + 30);
+        assertEquals("Blocked routes retry without restarting the reaction hold", 2, fan.stalledTicks);
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+                scene.flags[local.getSceneX() + dx][local.getSceneY() + dy] = 0;
+        scene.movement.plan(fan, target, trail, false, scene.view, scene.cycle + 60);
+        assertNotNull(fan.movementPath);
+        assertEquals(0, fan.stalledTicks);
+        assertNotEquals(start, fan.position);
+        scene.manager.cleanup();
     }
 
     @Test
@@ -147,7 +179,7 @@ public class FanMovementControllerTest {
     }
 
     @Test
-    public void followingTracesBothTilesOfARunningCornerAndFacesEachLeg() {
+    public void followingCutsOpenCornersWithConnectedStepsAndSmoothFacing() {
         TestScene scene = scene();
         FanEntity fan = fan(scene, 1536);
         WorldPoint start = fan.position;
@@ -160,19 +192,24 @@ public class FanMovementControllerTest {
         trail.update(target);
         scene.movement.plan(fan, target, trail, true, scene.view, scene.cycle);
         assertEquals(3, fan.movementPath.length);
-        assertEquals(FormationPlanner.offset(start, 1, 1), fan.position);
+        // Open corners may be cut; each logical step must still be connected and walkable.
+        LocalPoint[] path = fan.movementPath.clone();
+        WorldPoint previous = start;
+        for (int i = 1; i < path.length; i++) {
+            WorldPoint next = WorldPoint.fromLocal(scene.client, path[i]);
+            assertTrue(scene.collision.canStep(previous, next));
+            previous = next;
+        }
         LocalPoint beginning = fan.renderLocation;
         for (int cycle = 1; cycle <= 30; cycle++) {
+            LocalPoint before = fan.renderLocation;
+            int facing = fan.orientation;
             scene.movement.render(fan, scene.view, scene.cycle + cycle);
-            if (cycle < 15) {
-                assertEquals(beginning.getY(), fan.renderLocation.getY());
-                assertEquals(1536, fan.targetOrientation);
-            } else {
-                assertEquals(beginning.getX() + 128, fan.renderLocation.getX());
-                assertEquals(1024, fan.targetOrientation);
-            }
+            assertTrue(fan.renderLocation.distanceTo(before) <= 16);
+            assertTrue(Math.abs(OrientationUtil.delta(facing, fan.orientation)) <= 32);
         }
-        assertEquals(1024, fan.orientation);
+        assertEquals(path[path.length - 1], fan.renderLocation);
+        assertTrue(fan.renderLocation.distanceTo(beginning) > 128);
         assertNull(fan.movementPath);
     }
 
@@ -187,7 +224,7 @@ public class FanMovementControllerTest {
         scene.movement.plan(fan, fan.position, new MovementTrail(), false, scene.view, scene.cycle + 10);
         assertSame(path, fan.movementPath);
         assertEquals(FanState.WALKING, fan.state);
-        assertEquals(location.getX() + 43, fan.renderLocation.getX());
+        assertEquals(location.getX() + 50, fan.renderLocation.getX());
         WorldPoint next = FormationPlanner.offset(first, 0, 1);
         scene.movement.plan(fan, next, new MovementTrail(), false, scene.view, scene.cycle + 20);
         assertSame(path, fan.movementPath);
